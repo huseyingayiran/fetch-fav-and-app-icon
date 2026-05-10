@@ -34,3 +34,8 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.vercel
+
+# figma plugin
+figma-plugin/node_modules
+figma-plugin/build

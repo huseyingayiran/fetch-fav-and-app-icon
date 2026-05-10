@@ -1,0 +1,31 @@
+{
+  "name": "fetch-fav-and-app-icon-figma-plugin",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "build-figma-plugin --typecheck --minify",
+    "watch": "build-figma-plugin --typecheck --watch"
+  },
+  "figma-plugin": {
+    "name": "Fetch Favicon & App Icon",
+    "id": "1635348728698485666",
+    "main": "src/main.ts",
+    "ui": "src/ui.tsx",
+    "editorType": ["figma", "figjam"],
+    "documentAccess": "dynamic-page",
+    "networkAccess": {
+      "allowedDomains": ["https://fetch-fav-and-app-icon.vercel.app"],
+      "reasoning": "Fetch icon metadata via /api/icons and image bytes via /api/proxy on the deployed Next.js app."
+    }
+  },
+  "dependencies": {
+    "@create-figma-plugin/ui": "^3",
+    "@create-figma-plugin/utilities": "^3",
+    "preact": "^10"
+  },
+  "devDependencies": {
+    "@create-figma-plugin/build": "^3",
+    "@figma/plugin-typings": "*",
+    "typescript": "^5"
+  }
+}

@@ -1,4 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { CORS_HEADERS, corsOptions } from "@/app/api/cors";
+
+export function OPTIONS() {
+  return corsOptions();
+}
 
 export async function GET(req: NextRequest) {
   const raw = req.nextUrl.searchParams.get("url");
@@ -32,6 +37,7 @@ export async function GET(req: NextRequest) {
     const headers: Record<string, string> = {
       "Content-Type": contentType,
       "Cache-Control": "public, max-age=86400",
+      ...CORS_HEADERS,
     };
 
     if (download) {
