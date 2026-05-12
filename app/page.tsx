@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import JSZip from "jszip";
 import { toast } from "sonner";
 import { Download, Copy, Archive, Search } from "lucide-react";
@@ -107,9 +107,8 @@ export default function Page() {
   const [error, setError] = useState<string | null>(null);
   const [queriedHost, setQueriedHost] = useState("");
 
-  async function handleSearch(e: React.FormEvent) {
-    e.preventDefault();
-    const url = inputUrl.trim();
+  const runSearch = useCallback(async (rawUrl: string) => {
+    const url = rawUrl.trim();
     if (!url) return;
     setLoading(true);
     setError(null);
@@ -134,7 +133,24 @@ export default function Page() {
     } finally {
       setLoading(false);
     }
+  }, []);
+
+  function handleSearch(e: React.FormEvent) {
+    e.preventDefault();
+    void runSearch(inputUrl);
   }
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search).get("q");
+    if (!q?.trim()) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete("q");
+    window.history.replaceState(null, "", url.pathname + url.hash);
+    void (async () => {
+      setInputUrl(q);
+      await runSearch(q);
+    })();
+  }, [runSearch]);
 
   async function handleZip() {
     if (!icons?.length) return;
