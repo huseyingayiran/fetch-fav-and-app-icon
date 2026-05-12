@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import JSZip from "jszip";
 import { toast } from "sonner";
-import { Download, Copy, Archive, Search } from "lucide-react";
+import { Download, Copy, Archive, Search, Plug } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
@@ -106,6 +106,20 @@ export default function Page() {
   const [icons, setIcons] = useState<IconResult[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [queriedHost, setQueriedHost] = useState("");
+  const [mcpUrl, setMcpUrl] = useState("/api/mcp");
+
+  useEffect(() => {
+    void Promise.resolve().then(() => setMcpUrl(`${window.location.origin}/api/mcp`));
+  }, []);
+
+  async function copyText(text: string, label: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(`${label} copied!`);
+    } catch (e) {
+      toast.error("Copy failed: " + (e instanceof Error ? e.message : String(e)));
+    }
+  }
 
   const runSearch = useCallback(async (rawUrl: string) => {
     const url = rawUrl.trim();
@@ -259,6 +273,71 @@ export default function Page() {
           )}
         </>
       )}
+
+      <McpFooter mcpUrl={mcpUrl} onCopy={copyText} />
     </main>
+  );
+}
+
+function McpFooter({
+  mcpUrl,
+  onCopy,
+}: {
+  mcpUrl: string;
+  onCopy: (text: string, label: string) => void;
+}) {
+  const claudeConfig = JSON.stringify(
+    {
+      mcpServers: {
+        "fetch-fav-and-app-icon": {
+          command: "npx",
+          args: ["-y", "mcp-remote", mcpUrl],
+        },
+      },
+    },
+    null,
+    2,
+  );
+
+  return (
+    <footer className="mt-16 border-t pt-8">
+      <div className="mb-3 flex items-center gap-2">
+        <Plug className="h-4 w-4" />
+        <h2 className="text-sm font-medium">Use from your LLM (MCP)</h2>
+      </div>
+      <p className="text-muted-foreground mb-3 text-sm">
+        Connect any MCP-compatible client (Claude Desktop, Claude.ai, Cursor, …) and call the{" "}
+        <code className="bg-muted rounded px-1 py-0.5 text-xs">discover_icons</code> tool.
+      </p>
+      <div className="mb-3 flex items-center gap-2">
+        <code className="bg-muted flex-1 truncate rounded px-3 py-2 text-xs">{mcpUrl}</code>
+        <Button
+          size="sm"
+          variant="outline"
+          onClick={() => onCopy(mcpUrl, "MCP URL")}
+          aria-label="Copy MCP URL"
+        >
+          <Copy className="mr-1 h-3 w-3" />
+          Copy URL
+        </Button>
+      </div>
+      <details className="text-sm">
+        <summary className="text-muted-foreground hover:text-foreground cursor-pointer">
+          Claude Desktop config snippet
+        </summary>
+        <div className="mt-2 flex flex-col gap-2">
+          <pre className="bg-muted overflow-x-auto rounded p-3 text-xs">{claudeConfig}</pre>
+          <Button
+            size="sm"
+            variant="outline"
+            className="self-start"
+            onClick={() => onCopy(claudeConfig, "Config")}
+          >
+            <Copy className="mr-1 h-3 w-3" />
+            Copy config
+          </Button>
+        </div>
+      </details>
+    </footer>
   );
 }
