@@ -31,6 +31,11 @@ pnpm dlx shadcn@latest add <component>
 4. Copy to clipboard: fetch proxy URL → `blob()` → `navigator.clipboard.write(ClipboardItem)` — only works for PNG/JPEG/GIF/WebP/AVIF; other formats (ICO, SVG) show a disabled button
 5. ZIP: `jszip` bundles all icons fetched via the proxy on the client
 
+### LLM-facing entry points
+
+- **MCP server** at `/api/mcp` (Streamable HTTP, via `mcp-handler`). Exposes one tool, `discover_icons({ url })`, which calls `discoverIcons` in `lib/icons.ts` and returns the same `IconResult[]` as `/api/icons`. Implemented in `app/api/[transport]/route.ts` — the dynamic segment is required by `mcp-handler`; static routes like `/api/icons` and `/api/proxy` take precedence over it.
+- **Shareable query URL**: visiting `/?q=<domain-or-url>` (e.g. `/?q=spotify.com`) auto-fills the input, runs discovery, and strips the param via `history.replaceState`. Handy as a clickable link an LLM can hand a user.
+
 ### Icon discovery (`lib/icons.ts`)
 
 `discoverIcons(url)` runs three strategies in parallel after fetching the page HTML:
@@ -47,6 +52,7 @@ Results are deduplicated by absolute URL and returned as `{ url, rel, sizes?, ty
 | `lib/icons.ts` | Icon discovery logic (pure, no Next.js deps — easy to test) |
 | `app/api/icons/route.ts` | POST endpoint wrapping `discoverIcons` |
 | `app/api/proxy/route.ts` | Streaming image proxy with optional `Content-Disposition` |
+| `app/api/[transport]/route.ts` | MCP route (`/api/mcp`) — wraps `discoverIcons` as a tool |
 | `app/page.tsx` | Entire UI — client component, no sub-routes |
 | `app/layout.tsx` | Fonts, ThemeProvider, Sonner Toaster, Vercel Analytics |
 
